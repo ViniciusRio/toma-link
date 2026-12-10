@@ -1,0 +1,44 @@
+# Infra local de estudo: Postgres, Redis e OpenObserve.
+# A aplicação Spring roda fora do compose (mvnw spring-boot:run), com o agente OpenTelemetry.
+# Portas presas em 127.0.0.1: nada fica exposto na rede.
+
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: shortener
+      POSTGRES_USER: shortener
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shortener -d shortener"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:8
+    ports:
+      - "127.0.0.1:6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+    profiles: ["cache"] # só a partir do marco 3: docker compose --profile cache up -d
+
+  openobserve:
+    image: public.ecr.aws/zinclabs/openobserve:latest
+    environment:
+      ZO_ROOT_USER_EMAIL: ${O2_USER:?defina O2_USER no .env}
+      ZO_ROOT_USER_PASSWORD: ${O2_PASSWORD:?defina O2_PASSWORD no .env}
+      ZO_DATA_DIR: /data
+    ports:
+      - "127.0.0.1:5080:5080" # UI + OTLP/HTTP em /api/default
+    volumes:
+      - o2data:/data
+
+volumes:
+  pgdata:
+  o2data:
