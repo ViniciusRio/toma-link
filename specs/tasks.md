@@ -6,7 +6,7 @@ Cada marco fecha com uma nota em `notes/NN-nome.md`: o que fiz, o que aprendi, u
 
 - [x] `compose.yaml` com Postgres, Redis (profile `cache`) e OpenObserve
 - [x] `.env` local com senhas aleatórias; `.env.example` versionado
-- [ ] `git init` e primeiro commit
+- [x] `git init` e primeiro commit
 - [ ] Abrir http://localhost:5080 e entrar com `O2_USER`/`O2_PASSWORD` do `.env`
 
 ## Marco 1: API mínima
