@@ -38,7 +38,7 @@ Variáveis para apontar ao OpenObserve (org `default`, OTLP por HTTP com Basic A
 
 ```bash
 set -a; source .env; set +a
-export OTEL_SERVICE_NAME=url-shortener
+export OTEL_SERVICE_NAME=toma-link
 export OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
 export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:5080/api/default
 export OTEL_EXPORTER_OTLP_HEADERS="Authorization=Basic $(printf '%s:%s' "$O2_USER" "$O2_PASSWORD" | base64 -w0)"
@@ -53,7 +53,7 @@ O agente já instrumenta Spring MVC, JDBC, HikariCP, Lettuce (Redis) e Logback, 
 
 ## Riscos e pegadinhas
 
-- O OpenObserve não sobe com senha fraca: `O2_PASSWORD` precisa de 8+ caracteres com maiúscula, minúscula, dígito e especial. Se trocar a senha depois do primeiro boot, recrie o volume (`docker compose down && docker volume rm url-shortener_o2data`), porque o usuário root é criado só uma vez.
+- O OpenObserve não sobe com senha fraca: `O2_PASSWORD` precisa de 8+ caracteres com maiúscula, minúscula, dígito e especial. Se trocar a senha depois do primeiro boot, recrie o volume (`docker compose down -v`, que apaga também o Postgres), porque o usuário root é criado só uma vez.
 - Endpoint OTLP validado: `POST /api/default/v1/traces` com Basic Auth → 200; sem auth → 401.
 - Se nada aparecer no OpenObserve: confira o header `Authorization` (erro 401 aparece no log da app com `OTEL_JAVAAGENT_DEBUG=true`) e se o endpoint termina em `/api/default` sem `/v1/traces`; o agente acrescenta o sufixo sozinho.
 - Testes de carga no WSL2 medem também o overhead da virtualização. Compare sempre números da mesma máquina.
